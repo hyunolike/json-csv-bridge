@@ -61,34 +61,39 @@ Depends on:
 The only runtime dependencies are Jackson and the SLF4J API. **The library works in projects that do not use Spring.**
 
 ## Include in your project
-Published on Maven Central (and still on JitPack).
+v2.2.0 is available on **JitPack**. Maven Central publication is not complete; use the module coordinates below. Choose the core library or the starter, which includes the core.
 
 ```kotlin
 repositories {
   mavenCentral()
+  maven { url = uri("https://jitpack.io") }
 }
 
 dependencies {
-  // the library on its own
-  implementation("io.github.hyunolike:json-csv-bridge:2.2.0")
+  // Core only
+  implementation("com.github.hyunolike.json-csv-bridge:json-csv-bridge:v2.2.0")
 
-  // or, in a Spring Boot application, the starter (it brings the library with it)
-  implementation("io.github.hyunolike:json-csv-bridge-spring-boot-starter:2.2.0")
+  // Or the Spring Boot starter, which includes the core
+  // implementation("com.github.hyunolike.json-csv-bridge:json-csv-bridge-spring-boot-starter:v2.2.0")
 }
 ```
 
+The repository-level coordinate `com.github.hyunolike:json-csv-bridge` aggregates both modules and also brings in the Spring Boot starter. Use the module-specific core coordinate above for a Spring-free runtime.
+
 <details>
-<summary>Using JitPack instead</summary>
+<summary>Maven Central coordinates (publication pending)</summary>
+
+These coordinates are configured for a future Central release. Use them only after both artifacts are published and resolvable. See [RELEASING.md](RELEASING.md).
 
 ```kotlin
 repositories {
   mavenCentral()
-  maven { url 'https://jitpack.io' }
 }
 
 dependencies {
-  implementation 'com.github.hyunolike:json-csv-bridge:v2.2.0'
-  implementation 'com.github.hyunolike.json-csv-bridge:json-csv-bridge-spring-boot-starter:v2.2.0'
+  implementation("io.github.hyunolike:json-csv-bridge:2.2.0")
+  // Or the starter
+  // implementation("io.github.hyunolike:json-csv-bridge-spring-boot-starter:2.2.0")
 }
 ```
 </details>
@@ -199,6 +204,8 @@ id,addr.city,tags[0],tags[1]
 ### 6️⃣ Strings and streams instead of files
 Every conversion can go to a `String`, a `Writer`, an `OutputStream` or a file, and can read from a `String` or a `Reader`. Handles you pass in are never closed — their lifetime stays yours.
 
+A `Reader` avoids creating a separate input `String`, but the parser still loads the complete JSON tree and record list into memory. This is not constant-memory streaming conversion.
+
 ```kotlin
 // Straight to a string
 val csv: String = generateCsv("json").convertToString(jsonInput)
@@ -253,7 +260,7 @@ own, so declaring a `FormattingOptions` bean replaces the configured one everywh
 The core library stays free of Spring — only the starter depends on it.
 
 ## What's new in v2.2.0
-- Published to **Maven Central** under `io.github.hyunolike`. JitPack keeps working under the old coordinates.
+- Added Maven Central publishing configuration under `io.github.hyunolike`; the Central release is pending. JitPack module coordinates are shown above.
 - New `json-csv-bridge-spring-boot-starter` module: auto-configuration, `application.yml` properties, and IDE completion for them.
 - The core library is unchanged — no API or behaviour differences from v2.1.0.
 

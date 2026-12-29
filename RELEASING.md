@@ -1,14 +1,18 @@
 # Releasing
 
-This repository publishes two artifacts:
+This repository builds two artifacts. v2.2.0 is available on JitPack; Maven Central
+publication has not been completed. The Central coordinates below are publishing targets,
+not confirmation that those artifacts are already available.
 
 | Artifact | Maven Central | JitPack |
 | --- | --- | --- |
-| Core library | `io.github.hyunolike:json-csv-bridge` | `com.github.hyunolike:json-csv-bridge` |
+| Core library | `io.github.hyunolike:json-csv-bridge` | `com.github.hyunolike.json-csv-bridge:json-csv-bridge` |
 | Spring Boot starter | `io.github.hyunolike:json-csv-bridge-spring-boot-starter` | `com.github.hyunolike.json-csv-bridge:json-csv-bridge-spring-boot-starter` |
 
-JitPack keeps working as before — it rewrites coordinates to `com.github.<user>`, so the
-`group` in `gradle.properties` does not affect it.
+JitPack uses module-specific coordinates for this multi-module build. The repository-level
+coordinate `com.github.hyunolike:json-csv-bridge` aggregates both modules, including the
+Spring Boot starter. Use the core module coordinate to keep Spring out of the runtime.
+The `group` in `gradle.properties` controls the Central coordinates, not the JitPack group.
 
 ## One-time setup
 
@@ -53,14 +57,21 @@ this is not your login password.
 2. Update the version shown in the four README files and in `examples/`.
 3. Merge to `develop`.
 
-That is the whole flow. The `Release` workflow reads `version` from `gradle.properties`
+The `Release` workflow reads `version` from `gradle.properties`
 on every push to `develop`; when no matching tag exists yet it runs lint and tests,
-creates the `v<version>` tag, wakes the JitPack build, and publishes both modules to
-Maven Central. Merges that do not change the version find the tag already present and
-stop early, so ordinary merges cost nothing.
+creates the `v<version>` tag, wakes the JitPack build, and attempts the Central upload
+for both modules when publishing credentials exist. Merges that do not change the version
+find the tag already present and stop early.
 
-The Central upload lands in a staging repository — open the Central portal and release
-it from there.
+An Actions run marked successful does not prove Central publication: the upload step is
+skipped when credentials are missing. A Git tag also does not create a GitHub Release page.
+Check the publishing step and the actual artifact URLs before announcing a release.
+
+The build uses Gradle's `maven-publish` task with the OSSRH-compatible endpoint. Sonatype's
+[Maven-API-like publishing instructions](https://central.sonatype.org/publish/publish-portal-ossrh-staging-api/)
+include a separate transfer to the Central Portal. Validate that authenticated path and
+complete the Portal release before marking Central publication complete; it has not been
+verified for this project yet.
 
 Pushing a tag by hand still works and takes the same path, except that the workflow
 refuses a tag that disagrees with `gradle.properties`:
@@ -74,6 +85,29 @@ git tag v2.2.0 && git push origin v2.2.0
 Until `SIGNING_KEY` and `MAVEN_CENTRAL_USERNAME` are set, the workflow still tags the
 release so JitPack picks it up, and skips only the Central upload with a notice. Merging
 to `develop` will not start failing because Central is not configured yet.
+
+### Publishing an already-tagged version after setup
+
+Adding credentials and rerunning the workflow on `develop` is not sufficient when
+`v2.2.0` already exists: the version check stops that branch run early. Dispatch the
+workflow against the existing tag instead, without deleting or moving it:
+
+```bash
+gh workflow run release.yml --ref v2.2.0
+```
+
+The workflow checks that the tag matches that commit's `gradle.properties`. Confirm the
+upload ran, complete any required Central Portal transfer and release, then check both
+POM URLs return HTTP 200:
+
+```text
+https://repo.maven.apache.org/maven2/io/github/hyunolike/json-csv-bridge/2.2.0/json-csv-bridge-2.2.0.pom
+https://repo.maven.apache.org/maven2/io/github/hyunolike/json-csv-bridge-spring-boot-starter/2.2.0/json-csv-bridge-spring-boot-starter-2.2.0.pom
+```
+
+Finally resolve both modules in a clean consumer project, check that the core does not
+bring in Spring, and update the four READMEs from pending to published. Do not announce
+publication based only on a green workflow or a successful staging upload.
 
 ### Why tagging and publishing live in one workflow
 
