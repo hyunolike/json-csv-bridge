@@ -61,7 +61,26 @@ JSON を CSV ファイルに変換するライブラリです。
 ランタイム依存は Jackson と SLF4J API だけです。**Spring を使わないプロジェクトでもそのまま利用できます。**
 
 ## Include in your project
-v2.2.0 は **JitPack** から利用できます。Maven Central への公開はまだ完了していません。以下のコアまたはスターターのいずれかを選んでください。スターターにはコアが含まれます。
+v2.2.0 は **Maven Central** と **JitPack** から利用できます。コアまたは Spring Boot スターターのいずれかを選んでください。スターターにはコアが含まれます。
+
+```kotlin
+repositories {
+  mavenCentral()
+}
+
+dependencies {
+  // コアのみ
+  implementation("io.github.hyunolike:json-csv-bridge:2.2.0")
+
+  // またはコアを含む Spring Boot スターター
+  // implementation("io.github.hyunolike:json-csv-bridge-spring-boot-starter:2.2.0")
+}
+```
+
+<details>
+<summary>JitPack を使う場合</summary>
+
+リポジトリ単位の座標 `com.github.hyunolike:json-csv-bridge` は両モジュールを集約するため、Spring Boot スターターも取り込みます。Spring に依存しないランタイムには下記のコアモジュール座標を使用してください。
 
 ```kotlin
 repositories {
@@ -75,25 +94,6 @@ dependencies {
 
   // またはコアを含む Spring Boot スターター
   // implementation("com.github.hyunolike.json-csv-bridge:json-csv-bridge-spring-boot-starter:v2.2.0")
-}
-```
-
-リポジトリ単位の座標 `com.github.hyunolike:json-csv-bridge` は両モジュールを集約するため、Spring Boot スターターも取り込みます。Spring に依存しないランタイムには上記のコアモジュール座標を使用してください。
-
-<details>
-<summary>Maven Central の座標（公開待ち）</summary>
-
-以下は Central 公開用に設定した座標です。両アーティファクトの公開と解決を確認してから使用してください。[公開手順](../RELEASING.md)を参照してください。
-
-```kotlin
-repositories {
-  mavenCentral()
-}
-
-dependencies {
-  implementation("io.github.hyunolike:json-csv-bridge:2.2.0")
-  // またはスターター
-  // implementation("io.github.hyunolike:json-csv-bridge-spring-boot-starter:2.2.0")
 }
 ```
 </details>
@@ -260,7 +260,7 @@ json-csv-bridge:
 コアライブラリは Spring に依存しないままです。Spring に依存するのはスターターだけです。
 
 ## What's new in v2.2.0
-- `io.github.hyunolike` を使用する Maven Central 公開設定を追加しました。実際の公開は保留中です。現在利用可能な JitPack モジュール座標は上記を参照してください。
+- 両モジュールを `io.github.hyunolike` として **Maven Central** に公開しました。JitPack のモジュール座標も引き続き利用できます。
 - `json-csv-bridge-spring-boot-starter` モジュールを追加しました。自動構成、`application.yml` の設定項目、IDE 補完に対応します。
 - コアライブラリに変更はありません。v2.1.0 と API・挙動は同じです。
 

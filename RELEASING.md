@@ -1,8 +1,7 @@
 # Releasing
 
-This repository builds two artifacts. v2.2.0 is available on JitPack; Maven Central
-publication has not been completed. The Central coordinates below are publishing targets,
-not confirmation that those artifacts are already available.
+This repository publishes two artifacts. Both v2.2.0 modules are available on Maven Central
+and JitPack.
 
 | Artifact | Maven Central | JitPack |
 | --- | --- | --- |
@@ -14,17 +13,32 @@ coordinate `com.github.hyunolike:json-csv-bridge` aggregates both modules, inclu
 Spring Boot starter. Use the core module coordinate to keep Spring out of the runtime.
 The `group` in `gradle.properties` controls the Central coordinates, not the JitPack group.
 
+## v2.2.0 publication record
+
+Both modules were published through the Central Portal's signed-bundle upload on
+2026-12-30 (Asia/Seoul). The bundle was built from tag `v2.2.0`, commit
+`2cdc93e153c8f1414bc9794e8ca404f604e6c8ec`.
+
+- Deployment ID: `6e3b7461-c7e5-4fcc-8730-b7225dae47df`
+- Signing key fingerprint: `66C4B239D51B2791049465FE2457B512B3EBCC66`
+- Public key server: `keyserver.ubuntu.com`
+- Both Central POM URLs listed below return HTTP 200.
+- A separate consumer resolved both modules using only `mavenCentral()` and ran a JSON
+  to CSV conversion. The core runtime had no Spring dependencies, and both downloaded
+  JARs matched the signed bundle.
+
+The existing Actions workflow was not used for this Central upload. Its authenticated
+OSSRH-compatible upload and Portal transfer still need separate verification before
+relying on automated Central releases.
+
 ## One-time setup
 
 ### 1. Claim the `io.github.hyunolike` namespace
 
-Maven Central only accepts a `groupId` you can prove you own. `com.jsoncsvbridge` is not
-claimable without owning the `jsoncsvbridge.com` domain, which is why the project publishes
-under `io.github.hyunolike` instead — GitHub-backed namespaces are verified by creating a
-temporary public repository that Sonatype names for you.
-
-Register at <https://central.sonatype.com>, add the `io.github.hyunolike` namespace, and
-follow the verification prompt.
+The `io.github.hyunolike` namespace is verified in the project's Central account.
+Maven Central only accepts a `groupId` you can prove you own. When setting up another
+account or namespace, sign in at <https://central.sonatype.com> and follow the Portal's
+namespace verification prompt.
 
 ### 2. Create a signing key
 
@@ -84,21 +98,26 @@ git tag v2.2.0 && git push origin v2.2.0
 
 Until `SIGNING_KEY` and `MAVEN_CENTRAL_USERNAME` are set, the workflow still tags the
 release so JitPack picks it up, and skips only the Central upload with a notice. Merging
-to `develop` will not start failing because Central is not configured yet.
+to `develop` will not start failing because the Actions publishing credentials are absent.
 
-### Publishing an already-tagged version after setup
+### Recovering an unpublished, already-tagged version after setup
 
-Adding credentials and rerunning the workflow on `develop` is not sufficient when
-`v2.2.0` already exists: the version check stops that branch run early. Dispatch the
-workflow against the existing tag instead, without deleting or moving it:
+v2.2.0 is already published to Central and must not be uploaded again. For a future
+version whose tag exists but whose Central publication has not completed, first check
+the Portal deployment and artifact URLs. Resume an existing deployment when possible.
+
+Adding credentials and rerunning the workflow on `develop` is not sufficient when the
+version tag exists: the version check stops that branch run early. If no deployment can
+be resumed and the artifacts have not been published, dispatch against that unpublished
+tag without deleting or moving it. Replace `vX.Y.Z` with the actual unpublished tag:
 
 ```bash
-gh workflow run release.yml --ref v2.2.0
+gh workflow run release.yml --ref vX.Y.Z
 ```
 
 The workflow checks that the tag matches that commit's `gradle.properties`. Confirm the
 upload ran, complete any required Central Portal transfer and release, then check both
-POM URLs return HTTP 200:
+POM URLs for that version return HTTP 200. These v2.2.0 URLs are confirmed examples:
 
 ```text
 https://repo.maven.apache.org/maven2/io/github/hyunolike/json-csv-bridge/2.2.0/json-csv-bridge-2.2.0.pom
@@ -108,6 +127,26 @@ https://repo.maven.apache.org/maven2/io/github/hyunolike/json-csv-bridge-spring-
 Finally resolve both modules in a clean consumer project, check that the core does not
 bring in Spring, and update the four READMEs from pending to published. Do not announce
 publication based only on a green workflow or a successful staging upload.
+
+### Publishing a signed bundle through the Portal
+
+The verified v2.2.0 path did not require a Portal API token:
+
+1. Build both modules from the release tag, including the main, sources and Javadoc JARs,
+   POMs and Gradle module metadata.
+2. Arrange them under `io/github/hyunolike/<artifactId>/<version>/`. Add a detached ASCII
+   PGP signature for each artifact and checksums for the original files. Publish the public
+   key to a Central-supported key server and verify every signature locally.
+3. ZIP that Maven repository layout and use **Publish Component** in the Central Portal.
+   Include both modules in the same bundle.
+4. Wait for both components to pass validation, then use **Publish**. Published versions
+   cannot be modified or removed.
+5. Confirm the public artifact URLs and install both modules in a separate consumer project
+   using only `mavenCentral()`. Verify that the core works without Spring before updating
+   installation instructions.
+
+See Sonatype's [bundle upload requirements](https://central.sonatype.org/publish/publish-portal-upload/)
+and [artifact requirements](https://central.sonatype.org/publish/requirements/).
 
 ### Why tagging and publishing live in one workflow
 

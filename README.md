@@ -61,7 +61,26 @@ Depends on:
 The only runtime dependencies are Jackson and the SLF4J API. **The library works in projects that do not use Spring.**
 
 ## Include in your project
-v2.2.0 is available on **JitPack**. Maven Central publication is not complete; use the module coordinates below. Choose the core library or the starter, which includes the core.
+v2.2.0 is available on **Maven Central** and **JitPack**. Choose the core library or the Spring Boot starter, which includes the core.
+
+```kotlin
+repositories {
+  mavenCentral()
+}
+
+dependencies {
+  // Core only
+  implementation("io.github.hyunolike:json-csv-bridge:2.2.0")
+
+  // Or the Spring Boot starter, which includes the core
+  // implementation("io.github.hyunolike:json-csv-bridge-spring-boot-starter:2.2.0")
+}
+```
+
+<details>
+<summary>Using JitPack</summary>
+
+The repository-level coordinate `com.github.hyunolike:json-csv-bridge` aggregates both modules and also brings in the Spring Boot starter. Use the module-specific core coordinate below for a Spring-free runtime.
 
 ```kotlin
 repositories {
@@ -75,25 +94,6 @@ dependencies {
 
   // Or the Spring Boot starter, which includes the core
   // implementation("com.github.hyunolike.json-csv-bridge:json-csv-bridge-spring-boot-starter:v2.2.0")
-}
-```
-
-The repository-level coordinate `com.github.hyunolike:json-csv-bridge` aggregates both modules and also brings in the Spring Boot starter. Use the module-specific core coordinate above for a Spring-free runtime.
-
-<details>
-<summary>Maven Central coordinates (publication pending)</summary>
-
-These coordinates are configured for a future Central release. Use them only after both artifacts are published and resolvable. See [RELEASING.md](RELEASING.md).
-
-```kotlin
-repositories {
-  mavenCentral()
-}
-
-dependencies {
-  implementation("io.github.hyunolike:json-csv-bridge:2.2.0")
-  // Or the starter
-  // implementation("io.github.hyunolike:json-csv-bridge-spring-boot-starter:2.2.0")
 }
 ```
 </details>
@@ -260,7 +260,7 @@ own, so declaring a `FormattingOptions` bean replaces the configured one everywh
 The core library stays free of Spring — only the starter depends on it.
 
 ## What's new in v2.2.0
-- Added Maven Central publishing configuration under `io.github.hyunolike`; the Central release is pending. JitPack module coordinates are shown above.
+- Published both modules to **Maven Central** under `io.github.hyunolike`. JitPack module coordinates remain available.
 - New `json-csv-bridge-spring-boot-starter` module: auto-configuration, `application.yml` properties, and IDE completion for them.
 - The core library is unchanged — no API or behaviour differences from v2.1.0.
 
