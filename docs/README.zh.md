@@ -61,34 +61,39 @@
 运行时依赖只有 Jackson 和 SLF4J API。**在不使用 Spring 的项目中也可以直接使用。**
 
 ## Include in your project
-已发布到 Maven Central（JitPack 仍然可用）。
+v2.2.0 已可通过 **JitPack** 使用。Maven Central 发布尚未完成，请使用下面的模块坐标。核心库和 starter 二选一；starter 已包含核心库。
 
 ```kotlin
 repositories {
   mavenCentral()
+  maven { url = uri("https://jitpack.io") }
 }
 
 dependencies {
-  // 只使用库本身
-  implementation("io.github.hyunolike:json-csv-bridge:2.2.0")
+  // 仅使用核心库
+  implementation("com.github.hyunolike.json-csv-bridge:json-csv-bridge:v2.2.0")
 
-  // 如果是 Spring Boot 应用，使用 starter（它会一并带上库）
-  implementation("io.github.hyunolike:json-csv-bridge-spring-boot-starter:2.2.0")
+  // 或使用包含核心库的 Spring Boot starter
+  // implementation("com.github.hyunolike.json-csv-bridge:json-csv-bridge-spring-boot-starter:v2.2.0")
 }
 ```
 
+仓库级坐标 `com.github.hyunolike:json-csv-bridge` 会聚合两个模块，也会引入 Spring Boot starter。如需不依赖 Spring 的运行时，请使用上面的核心模块坐标。
+
 <details>
-<summary>改用 JitPack</summary>
+<summary>Maven Central 坐标（等待发布）</summary>
+
+以下坐标已配置用于后续 Central 发布。请在两个构件均已发布且可解析后再使用。参见[发布流程](../RELEASING.md)。
 
 ```kotlin
 repositories {
   mavenCentral()
-  maven { url 'https://jitpack.io' }
 }
 
 dependencies {
-  implementation 'com.github.hyunolike:json-csv-bridge:v2.2.0'
-  implementation 'com.github.hyunolike.json-csv-bridge:json-csv-bridge-spring-boot-starter:v2.2.0'
+  implementation("io.github.hyunolike:json-csv-bridge:2.2.0")
+  // 或使用 starter
+  // implementation("io.github.hyunolike:json-csv-bridge-spring-boot-starter:2.2.0")
 }
 ```
 </details>
@@ -199,6 +204,8 @@ id,addr.city,tags[0],tags[1]
 ### 6️⃣ 用字符串和流代替文件
 每种转换都可以输出到 `String`、`Writer`、`OutputStream` 或文件，也可以从 `String` 和 `Reader` 读取。传入的句柄不会被关闭，其生命周期仍由调用方掌握。
 
+`Reader` 可以避免额外创建完整输入的 `String`，但解析器仍会将完整 JSON 树和记录列表载入内存。这不是恒定内存的流式转换。
+
 ```kotlin
 // 直接拿到字符串
 val csv: String = generateCsv("json").convertToString(jsonInput)
@@ -253,7 +260,7 @@ json-csv-bridge:
 核心库本身仍与 Spring 无关，只有 starter 依赖 Spring。
 
 ## What's new in v2.2.0
-- 以 `io.github.hyunolike` 发布到 **Maven Central**。JitPack 仍按原有坐标工作。
+- 添加了 `io.github.hyunolike` 命名空间下的 Maven Central 发布配置；实际发布仍待完成。当前可用的 JitPack 模块坐标见上文。
 - 新增 `json-csv-bridge-spring-boot-starter` 模块：自动配置、`application.yml` 配置项，以及 IDE 自动补全。
 - 核心库没有变化，与 v2.1.0 的 API 和行为完全一致。
 

@@ -61,34 +61,39 @@ Depends on:
 런타임 의존성은 Jackson과 SLF4J API뿐입니다. **Spring을 쓰지 않는 프로젝트에서도 그대로 사용할 수 있습니다.**
 
 ## Include in your project
-Maven Central 에 배포됩니다. (JitPack 도 계속 사용할 수 있습니다.)
+v2.2.0은 **JitPack**에서 사용할 수 있습니다. Maven Central 배포는 아직 완료되지 않았습니다. 아래에서 코어와 스타터 중 하나를 선택하세요. 스타터에는 코어가 포함됩니다.
 
 ```kotlin
 repositories {
   mavenCentral()
+  maven { url = uri("https://jitpack.io") }
 }
 
 dependencies {
-  // 라이브러리만 쓸 때
-  implementation("io.github.hyunolike:json-csv-bridge:2.2.0")
+  // 코어만 사용
+  implementation("com.github.hyunolike.json-csv-bridge:json-csv-bridge:v2.2.0")
 
-  // Spring Boot 애플리케이션이라면 스타터 (라이브러리를 함께 가져옵니다)
-  implementation("io.github.hyunolike:json-csv-bridge-spring-boot-starter:2.2.0")
+  // 또는 코어가 포함된 Spring Boot 스타터 사용
+  // implementation("com.github.hyunolike.json-csv-bridge:json-csv-bridge-spring-boot-starter:v2.2.0")
 }
 ```
 
+저장소 단위 좌표 `com.github.hyunolike:json-csv-bridge`는 두 모듈을 함께 가져와 Spring Boot 스타터도 포함합니다. Spring 런타임 의존성 없이 사용하려면 위의 코어 모듈 좌표를 사용하세요.
+
 <details>
-<summary>JitPack 으로 쓰기</summary>
+<summary>Maven Central 좌표 — 배포 대기</summary>
+
+아래 좌표는 Central 배포를 위해 설정한 값입니다. 두 아티팩트의 배포와 설치를 확인한 뒤 사용하세요. [배포 절차](../RELEASING.md)를 참고하세요.
 
 ```kotlin
 repositories {
   mavenCentral()
-  maven { url 'https://jitpack.io' }
 }
 
 dependencies {
-  implementation 'com.github.hyunolike:json-csv-bridge:v2.2.0'
-  implementation 'com.github.hyunolike.json-csv-bridge:json-csv-bridge-spring-boot-starter:v2.2.0'
+  implementation("io.github.hyunolike:json-csv-bridge:2.2.0")
+  // 또는 스타터
+  // implementation("io.github.hyunolike:json-csv-bridge-spring-boot-starter:2.2.0")
 }
 ```
 </details>
@@ -199,6 +204,8 @@ id,addr.city,tags[0],tags[1]
 ### 6️⃣ 파일 대신 문자열과 스트림으로
 모든 변환은 `String`, `Writer`, `OutputStream`, 파일 중 어디로든 내보낼 수 있고, `String`과 `Reader` 양쪽에서 읽을 수 있습니다. 넘긴 핸들은 닫지 않으므로 수명은 넘긴 쪽이 계속 쥡니다.
 
+`Reader`를 사용하면 입력 전체를 별도 `String`으로 만들 필요는 없지만, 파서는 여전히 전체 JSON 트리와 레코드 목록을 메모리에 읽습니다. 메모리 사용량이 일정하게 유지되는 스트리밍 변환은 아닙니다.
+
 ```kotlin
 // 문자열로 바로 받기
 val csv: String = generateCsv("json").convertToString(jsonInput)
@@ -253,7 +260,7 @@ json-csv-bridge:
 코어 라이브러리는 그대로 Spring 과 무관합니다. Spring 에 의존하는 것은 스타터뿐입니다.
 
 ## What's new in v2.2.0
-- **Maven Central** 에 `io.github.hyunolike` 로 배포합니다. JitPack 은 기존 좌표 그대로 동작합니다.
+- `io.github.hyunolike`를 사용하는 Maven Central 배포 설정을 추가했습니다. 실제 Central 배포는 대기 중이며, 현재 사용할 JitPack 모듈 좌표는 위에 안내했습니다.
 - `json-csv-bridge-spring-boot-starter` 모듈을 추가했습니다. 자동 설정, `application.yml` 설정 항목, IDE 자동완성을 지원합니다.
 - 코어 라이브러리는 변경이 없습니다. v2.1.0 과 API·동작이 같습니다.
 
